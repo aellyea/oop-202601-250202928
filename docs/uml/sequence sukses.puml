@@ -1,0 +1,66 @@
+@startuml
+title Sequence Diagram: Pengajuan Peminjaman (Sukses)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundCorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #AD1457
+skinparam ArrowFontColor #AD1457
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #F06292
+  FontColor #880E4F
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #AD1457
+  HeaderBackgroundColor #F8BBD0
+  FontColor #880E4F
+  BackgroundColor<<abstract>> #FFFFFF
+  HeaderBackgroundColor<<abstract>> #F48FB1
+  BackgroundColor<<record>> #FFFFFF
+  HeaderBackgroundColor<<record>> #CE93D8
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #AD1457
+  HeaderBackgroundColor #B39DDB
+  FontColor #880E4F
+}
+skinparam enum {
+  BackgroundColor #FFF59D
+  BorderColor #AD1457
+  HeaderBackgroundColor #FFF59D
+  FontColor #880E4F
+}
+hide circle
+hide empty members
+skinparam sequence {
+  ParticipantBackgroundColor #F8BBD0
+  ParticipantBorderColor #AD1457
+  ActorBackgroundColor #CE93D8
+  ActorBorderColor #AD1457
+  LifeLineBorderColor #F06292
+}
+actor Pemanggil
+participant ":Peminjaman" as PM
+participant ":JadwalPeminjaman" as J
+participant ":Aset" as A
+
+Pemanggil -> PM : new Peminjaman(id, peminjam, aset, mulai, selesai)
+PM --> Pemanggil : peminjaman (status DIAJUKAN)
+Pemanggil -> J : ajukan(baru)
+activate J
+J -> J : bentrok(baru)
+J --> J : false
+J -> A : getJenis()
+A --> J : LAPTOP
+note right of J
+  Hitung laptop aktif milik peminjam
+  (DISETUJUI / DIPINJAM).
+  Harus kurang dari kuotaLaptop().
+end note
+J -> J : tambah(baru)
+J --> Pemanggil : selesai (tanpa exception)
+deactivate J
+@enduml

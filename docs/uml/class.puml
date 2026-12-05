@@ -1,0 +1,290 @@
+@startuml
+title Class Diagram Aset-Pinjam
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundCorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #AD1457
+skinparam ArrowFontColor #AD1457
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #F06292
+  FontColor #880E4F
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #AD1457
+  HeaderBackgroundColor #F8BBD0
+  FontColor #880E4F
+  BackgroundColor<<abstract>> #FFFFFF
+  HeaderBackgroundColor<<abstract>> #F48FB1
+  BackgroundColor<<record>> #FFFFFF
+  HeaderBackgroundColor<<record>> #CE93D8
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #AD1457
+  HeaderBackgroundColor #B39DDB
+  FontColor #880E4F
+}
+skinparam enum {
+  BackgroundColor #FFF59D
+  BorderColor #AD1457
+  HeaderBackgroundColor #FFF59D
+  FontColor #880E4F
+}
+left to right direction
+hide circle
+hide empty members
+
+package "kontrak" {
+  interface DapatDipinjam <<interface>> {
+    + bisaDipinjam() : boolean
+  }
+  interface AturanDenda <<interface>> {
+    + hitung(aset : Aset, hariTerlambat : int) : long
+  }
+}
+
+package "model" {
+  abstract class Aset <<abstract>> {
+    - kode : String
+    - nama : String
+    - status : StatusAset
+    - kondisi : Kondisi
+    + getKode() : String
+    + getNama() : String
+    + getStatus() : StatusAset
+    + getKondisi() : Kondisi
+    + setNama(nama : String) : void
+    + setStatus(status : StatusAset) : void
+    + setKondisi(kondisi : Kondisi) : void
+    + bisaDipinjam() : boolean
+    + {abstract} getJenis() : JenisAset
+    + {abstract} hitungDenda(hariTerlambat : int) : long
+  }
+  class Ruang {
+    - kapasitas : int
+    + getKapasitas() : int
+    + getJenis() : JenisAset
+    + hitungDenda(hariTerlambat : int) : long
+  }
+  class Laptop {
+    - spesifikasi : String
+    - nomorInventaris : String
+    + getSpesifikasi() : String
+    + getNomorInventaris() : String
+    + getJenis() : JenisAset
+    + hitungDenda(hariTerlambat : int) : long
+  }
+  class AlatLab {
+    - laboratorium : String
+    - tingkatRisiko : TingkatRisiko
+    + getLaboratorium() : String
+    + getTingkatRisiko() : TingkatRisiko
+    + getJenis() : JenisAset
+    + hitungDenda(hariTerlambat : int) : long
+  }
+  class Peminjam <<record>> {
+    - id : String
+    - nama : String
+    + id() : String
+    + nama() : String
+  }
+  class Peminjaman {
+    - id : String
+    - peminjam : Peminjam
+    - aset : Aset
+    - mulai : LocalDateTime
+    - selesai : LocalDateTime
+    - status : StatusPeminjaman
+    + getId() : String
+    + getPeminjam() : Peminjam
+    + getAset() : Aset
+    + getMulai() : LocalDateTime
+    + getSelesai() : LocalDateTime
+    + getStatus() : StatusPeminjaman
+    + setStatusDariPenyimpanan(status : StatusPeminjaman) : void
+    + ubahStatus(baru : StatusPeminjaman) : void
+  }
+  enum StatusAset <<enumeration>> {
+    TERSEDIA
+    DIPINJAM
+    RUSAK
+  }
+  enum Kondisi <<enumeration>> {
+    BAIK
+    RUSAK_RINGAN
+    RUSAK_BERAT
+  }
+  enum JenisAset <<enumeration>> {
+    LAPTOP
+    RUANG
+    ALAT_LAB
+  }
+  enum TingkatRisiko <<enumeration>> {
+    RENDAH
+    SEDANG
+    TINGGI
+  }
+  enum StatusPeminjaman <<enumeration>> {
+    DIAJUKAN
+    DISETUJUI
+    DITOLAK
+    DIBATALKAN
+    DIPINJAM
+    TERLAMBAT
+    DIKEMBALIKAN
+  }
+}
+
+package "config" {
+  class Varian <<final>> {
+    - DENDA_PER_HARI : int[] {static}
+    - BATAS_DURASI_JAM : int[] {static}
+    - KUOTA_LAPTOP : int[] {static}
+    - aktif : Varian {static}
+    + nim : String
+    + nama : String
+    + dendaPerHari : int
+    + batasDurasiJam : int
+    + kuotaLaptop : int
+    - Varian(nim : String, nama : String)
+    + dariNim(nim : String, nama : String) : Varian {static}
+    + aktif() : Varian {static}
+  }
+}
+
+package "denda" {
+  class DendaFlat {
+    + hitung(aset : Aset, hariTerlambat : int) : long
+  }
+  class DendaProgresif {
+    + hitung(aset : Aset, hariTerlambat : int) : long
+  }
+  class LayananDenda {
+    - aturan : AturanDenda
+    + LayananDenda(aturan : AturanDenda)
+    + hitung(aset : Aset, hariTerlambat : int) : long
+  }
+}
+
+package "katalog" {
+  class KatalogAset {
+    - daftar : List<Aset>
+    + tambah(aset : Aset) : void
+    + semua() : List<Aset>
+    + cari(kata : String) : List<Aset>
+    + cari(kata : String, jenis : JenisAset) : List<Aset>
+  }
+}
+
+package "jadwal" {
+  class JadwalPeminjaman {
+    - daftar : List<Peminjaman>
+    - kuotaLaptop : int
+    # kuotaLaptop() : int
+    # daftarMutable() : List<Peminjaman>
+    + tambah(p : Peminjaman) : void
+    + bentrok(baru : Peminjaman) : boolean
+    + semuaUrutMulai() : List<Peminjaman>
+    + perAset() : Map<String, List<Peminjaman>>
+    + hapus(id : String) : boolean
+    + ajukan(baru : Peminjaman) : void
+  }
+}
+
+package "dao" {
+  interface AsetDAO <<interface>> {
+    + simpan(aset : Aset) : void
+    + cariByKode(kode : String) : Optional<Aset>
+    + semua() : List<Aset>
+    + perbarui(aset : Aset) : void
+    + hapus(kode : String) : boolean
+  }
+  interface PeminjamanDAO <<interface>> {
+    + simpan(peminjaman : Peminjaman) : void
+    + cariById(id : String) : Optional<Peminjaman>
+    + perbaruiStatus(id : String, status : StatusPeminjaman) : boolean
+  }
+  class JdbcAsetDAO {
+    - sumberKoneksi : Supplier<Connection>
+    + JdbcAsetDAO(sumberKoneksi : Supplier<Connection>)
+    + simpan(aset : Aset) : void
+    + cariByKode(kode : String) : Optional<Aset>
+    + semua() : List<Aset>
+    + perbarui(aset : Aset) : void
+    + hapus(kode : String) : boolean
+  }
+  class JdbcPeminjamanDAO {
+    - sumberKoneksi : Supplier<Connection>
+    - asetDao : AsetDAO
+    + JdbcPeminjamanDAO(sumberKoneksi : Supplier<Connection>, asetDao : AsetDAO)
+    + simpan(peminjaman : Peminjaman) : void
+    + cariById(id : String) : Optional<Peminjaman>
+    + perbaruiStatus(id : String, status : StatusPeminjaman) : boolean
+  }
+}
+
+package "factory" {
+  class AsetFactory <<final>> {
+    - AsetFactory()
+    + buat(jenis : JenisAset, kode : String, nama : String, atribut : String...) : Aset {static}
+  }
+}
+
+package "exception" {
+  class AsetPinjamException {
+    + AsetPinjamException(pesan : String)
+    + AsetPinjamException(pesan : String, sebab : Throwable)
+  }
+  class PeminjamanBentrokException {
+    + PeminjamanBentrokException()
+  }
+  class KuotaHabisException {
+    + KuotaHabisException()
+  }
+  class StatusTidakSahException {
+    + StatusTidakSahException()
+  }
+}
+
+' Pewarisan dan realisasi
+Aset ..|> DapatDipinjam
+Ruang --|> Aset
+Laptop --|> Aset
+AlatLab --|> Aset
+DendaFlat ..|> AturanDenda
+DendaProgresif ..|> AturanDenda
+JdbcAsetDAO ..|> AsetDAO
+JdbcPeminjamanDAO ..|> PeminjamanDAO
+PeminjamanBentrokException --|> AsetPinjamException
+KuotaHabisException --|> AsetPinjamException
+StatusTidakSahException --|> AsetPinjamException
+
+' Asosiasi
+Aset "1" --> "1" StatusAset
+Aset "1" --> "1" Kondisi
+Aset "1" --> "1" JenisAset
+AlatLab "*" --> "1" TingkatRisiko
+Peminjaman "*" --> "1" StatusPeminjaman
+Peminjam "1" -- "*" Peminjaman
+Aset "1" -- "*" Peminjaman
+LayananDenda "1" --> "1" AturanDenda
+JdbcPeminjamanDAO "1" --> "1" AsetDAO
+
+' Aggregation
+KatalogAset "1" o-- "*" Aset
+JadwalPeminjaman "1" o-- "*" Peminjaman
+
+' Dependency
+DendaFlat ..> Aset : memakai
+DendaProgresif ..> Aset : memakai
+Laptop ..> Varian : memakai
+Ruang ..> Varian : memakai
+AlatLab ..> Varian : memakai
+JadwalPeminjaman ..> PeminjamanBentrokException : melempar
+JadwalPeminjaman ..> KuotaHabisException : melempar
+Peminjaman ..> StatusTidakSahException : melempar
+AsetFactory ..> Aset : membuat
+@enduml

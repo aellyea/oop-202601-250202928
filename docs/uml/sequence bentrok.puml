@@ -1,0 +1,60 @@
+@startuml
+title Sequence Diagram: Pengajuan Peminjaman (Bentrok)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundCorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #AD1457
+skinparam ArrowFontColor #AD1457
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #F06292
+  FontColor #880E4F
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #AD1457
+  HeaderBackgroundColor #F8BBD0
+  FontColor #880E4F
+  BackgroundColor<<abstract>> #FFFFFF
+  HeaderBackgroundColor<<abstract>> #F48FB1
+  BackgroundColor<<record>> #FFFFFF
+  HeaderBackgroundColor<<record>> #CE93D8
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #AD1457
+  HeaderBackgroundColor #B39DDB
+  FontColor #880E4F
+}
+skinparam enum {
+  BackgroundColor #FFF59D
+  BorderColor #AD1457
+  HeaderBackgroundColor #FFF59D
+  FontColor #880E4F
+}
+hide circle
+hide empty members
+skinparam sequence {
+  ParticipantBackgroundColor #F8BBD0
+  ParticipantBorderColor #AD1457
+  ActorBackgroundColor #CE93D8
+  ActorBorderColor #AD1457
+  LifeLineBorderColor #F06292
+}
+actor Pemanggil
+participant ":JadwalPeminjaman" as J
+participant ":PeminjamanBentrokException" as E
+
+Pemanggil -> J : ajukan(baru)
+activate J
+J -> J : bentrok(baru)
+alt tidak bentrok
+  J -> J : tambah(baru)
+  J --> Pemanggil : selesai (tanpa exception)
+else bentrok (aset sama, waktu tumpang tindih)
+  J -> E : new PeminjamanBentrokException(...)
+  J -->x Pemanggil : throw PeminjamanBentrokException
+end
+deactivate J
+@enduml
