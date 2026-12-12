@@ -20,11 +20,14 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 
 ## A-01: batas waktu bentrok
 - Pertanyaan: 09:00-11:00 dan 11:00-13:00 pada aset yang sama bentrok atau tidak?
-- Keputusan: (isi)
-- Alasan: (isi)
-- Dampak ke kode: (isi)
-- Tes yang membuktikan: (isi)
+- Keputusan: Tidak bentrok jika waktu selesai peminjaman pertama sama dengan waktu mulai peminjaman berikutnya.
+- Alasan: Kedua peminjaman tidak menggunakan aset pada waktu bersamaan dan berjanjian karena peminjaman pertama sudah selesai ketika peminjaman berikutnya dimulai lagi.
+- Dampak ke kode: metode 'bentrok' pada kelas "JadwalPeminjaman' menggunakan perbandingan waktu untuk memeriksa.
+- Tes yang membuktikan: `selesaiSamaDenganMulai_tidakBentrok()` dan `mulaiSamaDenganSelesai_arahSebaliknya_tidakBentrok()` pada `BatasBentrokTest`.
 
-## Asumsi lain
-
-Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubahan skema database, format error API, dan seterusnya.
+## A-02: perhitungan denda keterlambatan
+- Pertanyaan: Bagaimana menentukan besarnya denda ketika peminjaman melewati batas waktu?
+- Keputusan: Menggunakan denda dasar yang bertambah sebesar 10% dari denda dasar untuk setiap hari keterlambatan.
+- Alasan: Perhitungan ini membuat total denda menyesuaikan lamanya keterlambatan peminjaman.
+- Dampak ke kode: Kelas `DendaProgresif` menghitung tambahan denda berdasarkan jumlah hari keterlambatan. Jika tidak ada keterlambatan, hasil perhitungan adalah 0.
+- Tes yang membuktikan: Pengujian denda pada `Minggu05AbstraksiTest`.
