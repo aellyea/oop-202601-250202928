@@ -31,3 +31,27 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 - Alasan: Perhitungan ini membuat total denda menyesuaikan lamanya keterlambatan peminjaman.
 - Dampak ke kode: Kelas `DendaProgresif` menghitung tambahan denda berdasarkan jumlah hari keterlambatan. Jika tidak ada keterlambatan, hasil perhitungan adalah 0.
 - Tes yang membuktikan: Pengujian denda pada `Minggu05AbstraksiTest`.
+
+## A-03: perhitungan kuota peminjaman laptop
+
+- Pertanyaan: Apakah peminjaman berstatus DIAJUKAN ikut dihitung dalam kuota laptop?
+
+- Keputusan: Tidak. Kuota hanya menghitung peminjaman berstatus DISETUJUI dan DIPINJAM.
+
+- Alasan: Peminjaman yang masih diajukan belum mendapatkan persetujuan sehingga belum menggunakan kuota.
+
+- Dampak ke kode: Metode ajukan() pada kelas JadwalPeminjaman hanya menghitung peminjaman aktif milik peminjam yang sama.
+
+- Tes yang membuktikan: Pengujian kuota laptop pada Minggu09ExceptionTest.
+
+## A-04: status peminjaman yang menempati jadwal
+
+- Pertanyaan: Apakah peminjaman berstatus DITOLAK atau DIBATALKAN masih dianggap menempati jadwal?
+
+- Keputusan: Tidak. Kedua status tersebut tidak lagi dianggap menempati jadwal.
+
+- Alasan: Peminjaman yang ditolak atau dibatalkan sudah tidak aktif sehingga aset dapat digunakan untuk peminjaman lain.
+
+- Dampak ke kode: Metode bentrok() pada kelas JadwalPeminjaman mengabaikan peminjaman berstatus DITOLAK dan DIBATALKAN.
+
+-Tes yang membuktikan: Pengujian bentrok jadwal pada Minggu09ExceptionTest.

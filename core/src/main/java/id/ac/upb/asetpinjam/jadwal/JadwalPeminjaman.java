@@ -1,3 +1,4 @@
+
 package id.ac.upb.asetpinjam.jadwal;
 
 import java.util.ArrayList;
@@ -6,13 +7,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
+import id.ac.upb.asetpinjam.model.JenisAset;
 import id.ac.upb.asetpinjam.model.Peminjaman;
+import id.ac.upb.asetpinjam.model.StatusPeminjaman;
 
 /**
  * Jadwal peminjaman di memori.
  *
- * <p>Minggu 7: bentrok, semuaUrutMulai, perAset, hapus. Minggu 9: ajukan (melempar exception).
- * tambah() DISEDIAKAN dan sengaja TIDAK memeriksa apa pun.
+ * Minggu 7: bentrok, semuaUrutMulai, perAset, hapus.
+ * Minggu 9: ajukan (melempar exception).
  */
 public class JadwalPeminjaman {
 
@@ -39,6 +44,11 @@ public class JadwalPeminjaman {
     /** Mengecek bentrok untuk aset yang sama. */
     public boolean bentrok(Peminjaman baru) {
         for (Peminjaman lama : daftar) {
+            if (lama.getStatus() == StatusPeminjaman.DITOLAK
+                    || lama.getStatus() == StatusPeminjaman.DIBATALKAN) {
+                continue;
+            }
+
             if (lama.getAset().getKode().equals(baru.getAset().getKode())
                     && baru.getMulai().isBefore(lama.getSelesai())
                     && lama.getMulai().isBefore(baru.getSelesai())) {
@@ -52,9 +62,7 @@ public class JadwalPeminjaman {
     /** Mengurutkan semua peminjaman berdasarkan waktu mulai. */
     public List<Peminjaman> semuaUrutMulai() {
         List<Peminjaman> hasil = new ArrayList<>(daftar);
-
         hasil.sort(Comparator.comparing(Peminjaman::getMulai));
-
         return hasil;
     }
 
@@ -64,7 +72,6 @@ public class JadwalPeminjaman {
 
         for (Peminjaman p : daftar) {
             String kode = p.getAset().getKode();
-
             hasil.computeIfAbsent(kode, k -> new ArrayList<>()).add(p);
         }
 
@@ -76,12 +83,33 @@ public class JadwalPeminjaman {
         return daftar.removeIf(p -> p.getId().equals(id));
     }
 
-    /**
-     * TODO minggu 9: periksa lalu tambahkan.
-     * Bentrok: PeminjamanBentrokException. Peminjam sudah memegang {@link #kuotaLaptop()} laptop yang
-     * aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi: KuotaHabisException.
-     */
+    /** Mengajukan peminjaman setelah memeriksa bentrok dan kuota. */
     public void ajukan(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: ajukan");
+
+        if (bentrok(baru)) {
+            throw new PeminjamanBentrokException(
+                    baru.getAset().getKode()
+            );
+        }
+
+        if (baru.getAset().getJenis() == JenisAset.LAPTOP) {
+            String idPeminjam = baru.getPeminjam().id();
+
+            long jumlahLaptopAktif = daftar.stream()
+                    .filter(p -> p.getPeminjam().id().equals(idPeminjam))
+                    .filter(p -> p.getAset().getJenis() == JenisAset.LAPTOP)
+                    .filter(p -> p.getStatus() == StatusPeminjaman.DISETUJUI
+                            || p.getStatus() == StatusPeminjaman.DIPINJAM)
+                    .count();
+
+            if (jumlahLaptopAktif >= kuotaLaptop) {
+                throw new KuotaHabisException(
+                        idPeminjam,
+                        kuotaLaptop
+                );
+            }
+        }
+
+        daftar.add(baru);
     }
 }
